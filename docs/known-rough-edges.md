@@ -20,9 +20,12 @@
   ones. But a Calibra also answers registers outside _both_ maps, so the tables
   are incomplete for it either way.
 - The library's per-model flags conflate **model capability** with **fitted
-  hardware**. Sixteen registers documented in the Mega spec — the electric
-  meter block `input 69`–`83`, plus coil 26 — are flagged `MODEL_MEGA: False`
-  and so produce no entities at all; correcting the flag would instead produce
-  sixteen entities reading zero on any pump without the meter. The real fix is
-  gating per subsystem rather than per model, which is a larger design change
-  and deliberately not attempted here.
+  hardware**. The electric meter block, `input 69`–`84`, was flagged
+  inverter-only, so a Calibra with Thermia's meter got no meter entities at
+  all. Since library 1.2.0 it is offered on `mega` too
+  ([#28](https://github.com/JanJoh/thermiagenesis/issues/28)). Every meter
+  sensor is disabled by default, so a pump without the meter does not get a
+  row of zeros, but if you enable them on such a pump they read `0`. Coil 26,
+  current limitation, is still inverter-only. The real fix is gating per
+  subsystem rather than per model, which is a larger design change and
+  deliberately not attempted here.
