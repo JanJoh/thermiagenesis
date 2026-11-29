@@ -114,6 +114,10 @@ item is in [docs/changes.md](https://github.com/JanJoh/thermiagenesis/blob/maste
   own estimate. Against a real meter the power estimate runs about 2 % low, and
   the energy figures are a rolling 24 hours of heating only, not a calendar day
   ([docs/power-and-energy.md](https://github.com/JanJoh/thermiagenesis/blob/master/docs/power-and-energy.md)).
+- The electric meter's currents, voltages, power and kWh total on the `mega`
+  map, for a Calibra with Thermia's optional meter
+  ([#28](https://github.com/JanJoh/thermiagenesis/issues/28)). Disabled by
+  default; enable the ones you want.
 - The internal immersion heater's step and state on the `mega` map
   ([detail](https://github.com/JanJoh/thermiagenesis/blob/master/docs/changes.md#internal-immersion-heater-on-mega)).
 
