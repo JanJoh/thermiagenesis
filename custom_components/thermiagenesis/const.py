@@ -104,7 +104,8 @@ CLIMATE_TYPES = {
         ATTR_MAX_TEMP: 60,
         ATTR_ENABLED: thermiaconst.ATTR_COIL_ENABLE_TAP_WATER,
         ATTR_DEFAULT_ENABLED: True,
-        KEY_STATUS_VALUE: "Hot water",
+        # An anti-legionella cycle heats the tank too (CJNE/thermiagenesis#237).
+        KEY_STATUS_VALUE: ("Hot water", "Anti legionella"),
     },
     "pool": {
         ATTR_LABEL: "Pool",
@@ -114,7 +115,7 @@ CLIMATE_TYPES = {
         ATTR_MAX_TEMP: 40,
         ATTR_ENABLED: thermiaconst.ATTR_COIL_ENABLE_POOL,
         ATTR_DEFAULT_ENABLED: True,
-        KEY_STATUS_VALUE: "Pool",
+        KEY_STATUS_VALUE: ("Pool",),
     },
     "heat": {
         ATTR_LABEL: "Heat",
@@ -128,7 +129,7 @@ CLIMATE_TYPES = {
         ATTR_MAX_TEMP: 29,
         ATTR_ENABLED: thermiaconst.ATTR_COIL_ENABLE_HEAT,
         ATTR_DEFAULT_ENABLED: True,
-        KEY_STATUS_VALUE: "Heat",
+        KEY_STATUS_VALUE: ("Heat",),
     },
 }
 

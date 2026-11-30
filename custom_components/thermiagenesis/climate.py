@@ -176,7 +176,7 @@ class ThermiaClimateSensor(ClimateEntity):
         if not isEnabled:
             return HVACAction.OFF
         val = self.coordinator.data.get(ATTR_STATUS)
-        if val == self.meta[KEY_STATUS_VALUE]:
+        if val in self.meta[KEY_STATUS_VALUE]:
             return HVACAction.HEATING
         return HVACAction.IDLE
 

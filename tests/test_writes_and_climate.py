@@ -1,0 +1,74 @@
+"""A refused write fails visibly; anti-legionella counts as hot-water heating."""
+
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+import pytest
+from homeassistant.components.climate import HVACAction
+from homeassistant.exceptions import HomeAssistantError
+from thermia_genesis_modbus import ThermiaConnectionError
+from thermia_genesis_modbus import ThermiaException
+
+from custom_components.thermiagenesis import ThermiaGenesisDataUpdateCoordinator
+from custom_components.thermiagenesis.climate import ThermiaClimateSensor
+from custom_components.thermiagenesis.const import ATTR_STATUS
+from custom_components.thermiagenesis.const import CLIMATE_TYPES
+from custom_components.thermiagenesis.const import ATTR_ENABLED
+
+
+class Refused(ThermiaException):
+    """Stands in for the library's ThermiaWriteError (library 1.3.0)."""
+
+    def __init__(self, message):
+        super().__init__(message, message)
+
+
+async def test_a_refused_write_raises_home_assistant_error(hass):
+    coordinator = ThermiaGenesisDataUpdateCoordinator(
+        hass, host="192.0.2.10", port=502, kind="mega"
+    )
+    coordinator.thermia.async_set = AsyncMock(
+        side_effect=Refused("The pump did not accept 99 for coil_enable_heat")
+    )
+    with pytest.raises(HomeAssistantError, match="did not accept 99"):
+        await coordinator._async_set_data("coil_enable_heat", 99)
+
+
+async def test_an_unreachable_pump_on_write_raises_with_a_reason(hass):
+    coordinator = ThermiaGenesisDataUpdateCoordinator(
+        hass, host="192.0.2.10", port=502, kind="mega"
+    )
+    coordinator.thermia.async_set = AsyncMock(
+        side_effect=ThermiaConnectionError("Failed to connect to 192.0.2.10:502")
+    )
+    with pytest.raises(HomeAssistantError, match="Failed to connect"):
+        await coordinator._async_set_data("coil_enable_heat", True)
+
+
+def climate(kind, status, enabled=True):
+    meta = CLIMATE_TYPES[kind]
+    data = {meta[ATTR_ENABLED]: enabled, ATTR_STATUS: status}
+    return ThermiaClimateSensor(SimpleNamespace(data=data), kind, {})
+
+
+@pytest.mark.parametrize(
+    "kind, status, action",
+    [
+        ("tap_water", "Hot water", HVACAction.HEATING),
+        ("tap_water", "Anti legionella", HVACAction.HEATING),
+        ("tap_water", "Heat", HVACAction.IDLE),
+        ("heat", "Heat", HVACAction.HEATING),
+        ("heat", "Anti legionella", HVACAction.IDLE),
+        ("heat", "Hot water", HVACAction.IDLE),
+        ("pool", "Pool", HVACAction.HEATING),
+        ("pool", "Anti legionella", HVACAction.IDLE),
+    ],
+)
+def test_hvac_action_follows_the_demand(kind, status, action):
+    assert climate(kind, status).hvac_action == action
+
+
+def test_a_disabled_circuit_is_off_even_during_anti_legionella():
+    assert climate("tap_water", "Anti legionella", enabled=False).hvac_action == (
+        HVACAction.OFF
+    )
