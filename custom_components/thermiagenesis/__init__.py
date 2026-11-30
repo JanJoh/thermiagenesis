@@ -12,11 +12,13 @@ from homeassistant.const import CONF_PORT
 from homeassistant.const import CONF_TYPE
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.helpers.update_coordinator import UpdateFailed
+from thermia_genesis_modbus import ThermiaException
 from thermia_genesis_modbus import ThermiaGenesis
 from thermia_genesis_modbus.const import ATTR_INPUT_SOFTWARE_VERSION_MAJOR
 from thermia_genesis_modbus.const import ATTR_INPUT_SOFTWARE_VERSION_MICRO
@@ -102,6 +104,15 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry):
     return unload_ok
 
 
+def _reason(error):
+    """Return readable text for a library error.
+
+    ThermiaException keeps its text in .message, and str() of one created
+    with a single argument is empty.
+    """
+    return getattr(error, "message", "") or str(error) or type(error).__name__
+
+
 def _firmware_of(data):
     """Return the firmware version in a set of register values, or None."""
     data = data or {}
@@ -176,11 +187,19 @@ class ThermiaGenesisDataUpdateCoordinator(DataUpdateCoordinator):
             registry.async_update_device(device.id, sw_version=firmware)
 
     async def _async_set_data(self, register, value):
-        """Set data via library."""
+        """Write a setting to the pump.
+
+        A write the pump refuses, or that never reaches it, raises
+        HomeAssistantError so the action fails visibly in the UI instead of
+        appearing to succeed. Before library 1.3.0 refused writes were
+        swallowed by the library and never got here at all.
+        """
         try:
             await self.thermia.async_set(register, value)
-        except ConnectionError as error:
-            raise UpdateFailed(error)
+        except (ThermiaException, ConnectionError) as error:
+            raise HomeAssistantError(
+                f"Could not write {register} to the heat pump: {_reason(error)}"
+            ) from error
         return self.thermia.data
 
     @property

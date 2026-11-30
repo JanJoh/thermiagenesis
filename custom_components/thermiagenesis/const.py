@@ -104,7 +104,8 @@ CLIMATE_TYPES = {
         ATTR_MAX_TEMP: 60,
         ATTR_ENABLED: thermiaconst.ATTR_COIL_ENABLE_TAP_WATER,
         ATTR_DEFAULT_ENABLED: True,
-        KEY_STATUS_VALUE: "Hot water",
+        # An anti-legionella cycle heats the tank too (CJNE/thermiagenesis#237).
+        KEY_STATUS_VALUE: ("Hot water", "Anti legionella"),
     },
     "pool": {
         ATTR_LABEL: "Pool",
@@ -114,7 +115,7 @@ CLIMATE_TYPES = {
         ATTR_MAX_TEMP: 40,
         ATTR_ENABLED: thermiaconst.ATTR_COIL_ENABLE_POOL,
         ATTR_DEFAULT_ENABLED: True,
-        KEY_STATUS_VALUE: "Pool",
+        KEY_STATUS_VALUE: ("Pool",),
     },
     "heat": {
         ATTR_LABEL: "Heat",
@@ -128,7 +129,7 @@ CLIMATE_TYPES = {
         ATTR_MAX_TEMP: 29,
         ATTR_ENABLED: thermiaconst.ATTR_COIL_ENABLE_HEAT,
         ATTR_DEFAULT_ENABLED: True,
-        KEY_STATUS_VALUE: "Heat",
+        KEY_STATUS_VALUE: ("Heat",),
     },
 }
 
@@ -1349,7 +1350,9 @@ SENSOR_TYPES = {
     },
     thermiaconst.ATTR_INPUT_ELECTRIC_METER_METER_VALUE: {
         ATTR_ICON: ICON_INPUT,
-        ATTR_LABEL: "Electric Meter Meter Value",
+        # Input 81 appears to be the kWh total in whole kWh, a single 16-bit
+        # register that rolls over at 65 535 (#28). The total itself is input 83.
+        ATTR_LABEL: "Electric Meter Kwh Total (whole kWh)",
         ATTR_UNIT: UNIT_ENERGY,
         ATTR_STATE_CLASS: SensorStateClass.TOTAL_INCREASING,
         ATTR_CLASS: SensorDeviceClass.ENERGY,
@@ -1910,6 +1913,36 @@ SENSOR_TYPES = {
     thermiaconst.ATTR_INPUT_ENERGY_FROM_NATURAL_SOURCE: {
         ATTR_ICON: ICON_INPUT,
         ATTR_LABEL: "Energy From Natural Source",
+        ATTR_UNIT: UNIT_ENERGY,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
+    },
+    # Inputs 336-339: the same four figures for hot water, first seen on firmware
+    # 18.0.20. Rolling like 331-334, so measurements too.
+    thermiaconst.ATTR_INPUT_HOT_WATER_CONSUMED_ELECTRICAL_ENERGY: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Hot Water Consumed Electrical Energy",
+        ATTR_UNIT: UNIT_ENERGY,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
+    },
+    thermiaconst.ATTR_INPUT_HOT_WATER_DELIVERED_HEAT_ENERGY: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Hot Water Delivered Heat Energy",
+        ATTR_UNIT: UNIT_ENERGY,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
+    },
+    thermiaconst.ATTR_INPUT_HOT_WATER_REPORTED_COP: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Hot Water Reported COP",
+        ATTR_UNIT: None,
+        ATTR_DEFAULT_ENABLED: False,
+        ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
+    },
+    thermiaconst.ATTR_INPUT_HOT_WATER_ENERGY_FROM_NATURAL_SOURCE: {
+        ATTR_ICON: ICON_INPUT,
+        ATTR_LABEL: "Hot Water Energy From Natural Source",
         ATTR_UNIT: UNIT_ENERGY,
         ATTR_DEFAULT_ENABLED: False,
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,

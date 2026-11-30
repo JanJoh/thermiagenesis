@@ -87,6 +87,9 @@ item is in [docs/changes.md](https://github.com/JanJoh/thermiagenesis/blob/maste
   ([detail](https://github.com/JanJoh/thermiagenesis/blob/master/docs/changes.md#pool-temperature-scaling)).
 - Demand sensors show their text as a state timeline
   ([detail](https://github.com/JanJoh/thermiagenesis/blob/master/docs/changes.md#demand-sensors)).
+- The hot water thermostat shows heating during an anti-legionella cycle, and
+  the demand sensors know passive cooling
+  ([#28](https://github.com/JanJoh/thermiagenesis/issues/28)).
 - Gear sensors show `10`, not `10.0`
   ([detail](https://github.com/JanJoh/thermiagenesis/blob/master/docs/changes.md#gears-as-whole-numbers)).
 - Room temperature is unavailable, not 200 °C, when no room sensor is wired
@@ -95,6 +98,8 @@ item is in [docs/changes.md](https://github.com/JanJoh/thermiagenesis/blob/maste
 
 **Safer controls**
 
+- A setting the pump refuses, or that never reaches it, shows an error instead
+  of looking as if it was saved.
 - Gear limits follow the compressor's own number of gears
   ([detail](https://github.com/JanJoh/thermiagenesis/blob/master/docs/changes.md#gear-limits)).
 - Heating season stop is limited to 5–25 °C
@@ -111,13 +116,21 @@ item is in [docs/changes.md](https://github.com/JanJoh/thermiagenesis/blob/maste
 - Heat demand, power, energy and smart grid sensors
   ([#13](https://github.com/JanJoh/thermiagenesis/issues/13)), all disabled by
   default. They need no electric meter module: the values are the controller's
-  own estimate. Against a real meter the power estimate runs about 2 % low, and
-  the energy figures are a rolling 24 hours of heating only, not a calendar day
+  own estimate. Against a real meter the power estimate runs a few percent low,
+  and the energy figures are a rolling 24 hours of heating only, not a calendar
+  day
   ([docs/power-and-energy.md](https://github.com/JanJoh/thermiagenesis/blob/master/docs/power-and-energy.md)).
+- The same energy figures for hot water (inputs 336–339, firmware 18.0.20 and
+  later), so heating and hot water together give the pump's whole picture.
+  Disabled by default.
 - The electric meter's currents, voltages, power and kWh total on the `mega`
-  map, for a Calibra with Thermia's optional meter
+  map, for a Calibra with Thermia's optional meter, plus a total power sensor
+  that adds the three phases
   ([#28](https://github.com/JanJoh/thermiagenesis/issues/28)). Disabled by
   default; enable the ones you want.
+- An **Anti-legionella Running** sensor, on during a scheduled run and during one
+  started by hand from the pump's Water menu
+  ([#28](https://github.com/JanJoh/thermiagenesis/issues/28)).
 - The internal immersion heater's step and state on the `mega` map
   ([detail](https://github.com/JanJoh/thermiagenesis/blob/master/docs/changes.md#internal-immersion-heater-on-mega)).
 
