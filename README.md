@@ -4,7 +4,7 @@ Home Assistant integration for **Thermia Genesis-platform** heat pumps — the M
 and Inverter register maps, including the Calibra — read over **local Modbus TCP**.
 
 It began as a fork of [CJNE/thermiagenesis](https://github.com/CJNE/thermiagenesis)
-and is now maintained independently, as upstream is no longer active. The Modbus
+while that project was inactive, and is maintained independently. The Modbus
 register layer lives in the companion library
 [`thermia-genesis-modbus`](https://pypi.org/project/thermia-genesis-modbus/); this
 repository is the Home Assistant integration built on top of it.
