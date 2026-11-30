@@ -72,3 +72,31 @@ def test_a_disabled_circuit_is_off_even_during_anti_legionella():
     assert climate("tap_water", "Anti legionella", enabled=False).hvac_action == (
         HVACAction.OFF
     )
+
+
+FIRST = "input_first_prioritised_demand"
+SECOND = "input_second_prioritised_demand"
+
+
+def legionella(first, second):
+    from custom_components.thermiagenesis.binary_sensor import (
+        ThermiaAntiLegionellaSensor,
+    )
+
+    data = {FIRST: first, SECOND: second}
+    coordinator = SimpleNamespace(data=data, last_update_success=True)
+    return ThermiaAntiLegionellaSensor(coordinator, {})
+
+
+@pytest.mark.parametrize(
+    "first, second, on",
+    [
+        ("Anti legionella", "No demand", True),  # scheduled run
+        ("Hot water", "Anti legionella", True),  # started by hand (#28)
+        ("Hot water", "Heat", False),
+        ("Heat", "No demand", False),
+        (None, None, False),
+    ],
+)
+def test_anti_legionella_running_reads_both_demands(first, second, on):
+    assert legionella(first, second).is_on is on
