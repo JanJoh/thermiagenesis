@@ -5,6 +5,8 @@ from types import SimpleNamespace
 import thermia_genesis_modbus.const as thermiaconst
 from custom_components.thermiagenesis.const import ATTR_CLASS
 from custom_components.thermiagenesis.const import ATTR_DEFAULT_ENABLED
+from custom_components.thermiagenesis.const import ATTR_LABEL
+from custom_components.thermiagenesis.const import ATTR_STATE_CLASS
 from custom_components.thermiagenesis.const import NUMBER_TYPES
 from custom_components.thermiagenesis.const import SENSOR_TYPES
 from custom_components.thermiagenesis.const import SWITCH_TYPES
@@ -103,3 +105,56 @@ def test_gears_are_whole_numbers():
     power = thermiaconst.ATTR_INPUT_CURRENT_CONSUMED_POWER
     assert sensor(power, {power: 1.0}).state == 1.0
     assert isinstance(sensor(power, {power: 1.0}).state, float)
+
+
+HOT_WATER = (
+    thermiaconst.ATTR_INPUT_HOT_WATER_CONSUMED_ELECTRICAL_ENERGY,
+    thermiaconst.ATTR_INPUT_HOT_WATER_DELIVERED_HEAT_ENERGY,
+    thermiaconst.ATTR_INPUT_HOT_WATER_REPORTED_COP,
+    thermiaconst.ATTR_INPUT_HOT_WATER_ENERGY_FROM_NATURAL_SOURCE,
+)
+
+
+def test_hot_water_energy_sensors_are_rolling_measurements():
+    """Like 331-334: disabled by default, measurements, no energy device class."""
+    from custom_components.thermiagenesis.const import SENSOR_TYPES
+
+    for kind in HOT_WATER:
+        meta = SENSOR_TYPES[kind]
+        assert meta[ATTR_DEFAULT_ENABLED] is False
+        assert meta[ATTR_STATE_CLASS] == SensorStateClass.MEASUREMENT
+        assert ATTR_CLASS not in meta
+
+
+def meter_total(data, ok=True):
+    from custom_components.thermiagenesis.sensor import ThermiaMeterTotalPowerSensor
+
+    coordinator = SimpleNamespace(data=data, last_update_success=ok)
+    return ThermiaMeterTotalPowerSensor(coordinator, {})
+
+
+L1, L2, L3 = (
+    thermiaconst.ATTR_INPUT_ELECTRIC_METER_L1_POWER,
+    thermiaconst.ATTR_INPUT_ELECTRIC_METER_L2_POWER,
+    thermiaconst.ATTR_INPUT_ELECTRIC_METER_L3_POWER,
+)
+
+
+def test_meter_total_power_sums_the_three_phases():
+    # cr0i's Calibra Cool 7 (#28): 98 + 0 + 449 W against 548 W on the meter.
+    s = meter_total({L1: 98, L2: 0, L3: 449})
+    assert s.native_value == 547
+    assert s.available is True
+
+
+def test_meter_total_power_is_unavailable_without_every_phase():
+    s = meter_total({L1: 98, L3: 449})
+    assert s.native_value is None
+    assert s.available is False
+
+
+def test_meter_value_is_labelled_as_the_whole_kwh_total():
+    from custom_components.thermiagenesis.const import SENSOR_TYPES
+
+    label = SENSOR_TYPES[thermiaconst.ATTR_INPUT_ELECTRIC_METER_METER_VALUE][ATTR_LABEL]
+    assert label == "Electric Meter Kwh Total (whole kWh)"

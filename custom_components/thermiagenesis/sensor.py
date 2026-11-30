@@ -3,6 +3,8 @@ import logging
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.components.sensor import SensorStateClass
+from homeassistant.const import UnitOfPower
+from thermia_genesis_modbus import const as thermiaconst
 from thermia_genesis_modbus.const import KEY_DATATYPE
 from thermia_genesis_modbus.const import REGISTERS
 from thermia_genesis_modbus.const import TYPE_STATUS
@@ -113,6 +115,8 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
     for sensor in SENSOR_TYPES:
         if REGISTERS[sensor][coordinator.kind]:
             sensors.append(ThermiaGenericSensor(coordinator, sensor, device_info))
+    if REGISTERS[PHASE_POWER[0]][coordinator.kind]:
+        sensors.append(ThermiaMeterTotalPowerSensor(coordinator, device_info))
     async_add_entities(sensors, False)
 
 
@@ -326,3 +330,54 @@ class ThermiaGenericSensor(SensorEntity):
     async def async_update(self):
         """Update Thermia entity."""
         await self.coordinator.async_request_refresh()
+
+
+PHASE_POWER = (
+    thermiaconst.ATTR_INPUT_ELECTRIC_METER_L1_POWER,
+    thermiaconst.ATTR_INPUT_ELECTRIC_METER_L2_POWER,
+    thermiaconst.ATTR_INPUT_ELECTRIC_METER_L3_POWER,
+)
+
+
+class ThermiaMeterTotalPowerSensor(SensorEntity):
+    """The three phase powers of Thermia's optional electric meter, summed.
+
+    The meter reports power per phase only. Unavailable rather than a partial
+    sum when any phase is missing, so a dropped register never looks like a
+    real drop in power.
+    """
+
+    _attr_name = "Electric Meter Total Power"
+    _attr_unique_id = "thermiagenesis_electric_meter_total_power"
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfPower.WATT
+    _attr_icon = "mdi:flash"
+    _attr_should_poll = False
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, coordinator, device_info):
+        """Initialize."""
+        self.coordinator = coordinator
+        self._attr_device_info = device_info
+
+    @property
+    def native_value(self):
+        """Return L1 + L2 + L3 in watts, or None if a phase is missing."""
+        data = self.coordinator.data or {}
+        phases = [data.get(phase) for phase in PHASE_POWER]
+        if any(not isinstance(p, (int, float)) for p in phases):
+            return None
+        return sum(phases)
+
+    @property
+    def available(self):
+        """Return True if entity is available."""
+        return self.coordinator.last_update_success and self.native_value is not None
+
+    async def async_added_to_hass(self):
+        """Ask for the three phase registers and follow the coordinator."""
+        self.coordinator.registerAttribute(list(PHASE_POWER))
+        self.async_on_remove(
+            self.coordinator.async_add_listener(self.async_write_ha_state)
+        )

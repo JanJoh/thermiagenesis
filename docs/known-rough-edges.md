@@ -26,6 +26,9 @@
   ([#28](https://github.com/JanJoh/thermiagenesis/issues/28)). Every meter
   sensor is disabled by default, so a pump without the meter does not get a
   row of zeros, but if you enable them on such a pump they read `0`. Coil 26,
-  current limitation, is still inverter-only. The real fix is gating per
+  current limitation, is still inverter-only. Input 81, labelled _Electric Meter Kwh
+  Total (whole kWh)_ since 1.3.0, appears to be the kWh total without decimals
+  and rolls over at 65 535 kWh; on a pump without the meter it reads a small
+  number (4 on one Calibra) rather than 0, for reasons unknown. The real fix is gating per
   subsystem rather than per model, which is a larger design change and
   deliberately not attempted here.
