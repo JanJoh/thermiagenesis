@@ -6,6 +6,15 @@ library. The short list is in the
 power, energy and smart grid sensors have
 [their own page](power-and-energy.md).
 
+## History
+
+[CJNE/thermiagenesis](https://github.com/CJNE/thermiagenesis) and its library,
+[pythermiagenesis](https://github.com/CJNE/pythermiagenesis), had no releases
+between June 2025 (0.0.12 and 0.1.8) and November 2026. Work on this fork
+began on 15 June 2026. It became a standalone repository on 20 November 2026
+and entered the HACS default catalogue on 26 November 2026. Upstream resumed
+releases on 29 November 2026.
+
 ## Device classes and state classes
 
 **Proper `device_class` and `state_class`** on registers (upstream
