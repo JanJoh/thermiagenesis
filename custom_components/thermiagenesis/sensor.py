@@ -39,6 +39,7 @@ STATUS_OPTIONS = [
     "Cool",
     "Pool",
     "Anti legionella",
+    "Passive cooling",
     "Standby",
     "No demand",
 ]

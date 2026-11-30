@@ -69,3 +69,8 @@ async def test_room_temperature_unavailable_without_sensor():
     # entity must report unavailable rather than passing 200 C through (#3).
     assert room_sensor(200.0).available is False
     assert room_sensor(None).available is False
+
+
+def test_demand_states_include_both_cooling_codes():
+    """Thermia's doc: 5 is active cooling ("Cool"), 8 passive (#28)."""
+    assert {"Cool", "Passive cooling"} <= set(STATUS_OPTIONS)
