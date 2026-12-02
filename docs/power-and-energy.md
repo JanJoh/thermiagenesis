@@ -111,7 +111,10 @@ against a real meter in [#28](https://github.com/JanJoh/thermiagenesis/issues/28
 
 - **Electric Meter Total Power** (1.3.0) adds the three phase powers. The meter
   reports power per phase only. The sensor is unavailable rather than a partial
-  sum when a phase is missing.
+  sum when a phase is missing. New installs show it in kW, so it can share a
+  statistics graph with the pump's own kW sensors; an existing install keeps
+  W, and can switch in the entity's settings (Unit of measurement).
+  The phase sensors stay in W, which is what the meter reports.
 - **Electric Meter Kwh Total** (input 83–84) counts up and can go in the Energy
   dashboard.
 - **Electric Meter Kwh Total (whole kWh)** (input 81, called _Meter Value_

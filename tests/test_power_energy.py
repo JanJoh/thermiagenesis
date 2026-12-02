@@ -147,6 +147,17 @@ def test_meter_total_power_sums_the_three_phases():
     assert s.available is True
 
 
+def test_meter_total_power_suggests_kw_but_reports_watts():
+    # #28: kW by default so it graphs with the pump's kW sensors; native stays
+    # W, so an existing install's unit and history are untouched.
+    from homeassistant.const import UnitOfPower
+
+    s = meter_total({L1: 98, L2: 0, L3: 449})
+    assert s.native_unit_of_measurement == UnitOfPower.WATT
+    assert s.suggested_unit_of_measurement == UnitOfPower.KILO_WATT
+    assert s.native_value == 547
+
+
 def test_meter_total_power_is_unavailable_without_every_phase():
     s = meter_total({L1: 98, L3: 449})
     assert s.native_value is None

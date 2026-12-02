@@ -352,6 +352,13 @@ class ThermiaMeterTotalPowerSensor(SensorEntity):
     _attr_device_class = SensorDeviceClass.POWER
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfPower.WATT
+    # Shown in kW by default, so it shares a statistics graph with the pump's
+    # own Heat Output / Consumed Electrical Power, which are kW (#28). Only a
+    # suggestion: HA applies it when the entity is first registered, so an
+    # existing install keeps its unit and its history. The phase sensors stay
+    # in W, which is what the meter actually reports.
+    _attr_suggested_unit_of_measurement = UnitOfPower.KILO_WATT
+    _attr_suggested_display_precision = 2
     _attr_icon = "mdi:flash"
     _attr_should_poll = False
     _attr_entity_registry_enabled_default = False
