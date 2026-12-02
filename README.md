@@ -120,8 +120,9 @@ item is in [docs/changes.md](https://github.com/JanJoh/thermiagenesis/blob/maste
   and the energy figures are a rolling 24 hours of heating only, not a calendar
   day
   ([docs/power-and-energy.md](https://github.com/JanJoh/thermiagenesis/blob/master/docs/power-and-energy.md)).
-- The same energy figures for hot water (inputs 336–339, firmware 18.0.20 and
-  later), so heating and hot water together give the pump's whole picture.
+- The same energy figures for hot water (inputs 336–339, seen on firmware
+  17.3.145 and 18.0.20), so heating and hot water together give the pump's
+  whole picture.
   Disabled by default.
 - The electric meter's currents, voltages, power and kWh total on the `mega`
   map, for a Calibra with Thermia's optional meter, plus a total power sensor
