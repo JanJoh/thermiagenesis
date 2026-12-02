@@ -44,9 +44,13 @@ Energy dashboard.
 water is left out of 331–334, so _Reported COP_ is a heating COP. Add the hot
 water set to get the pump's whole picture.
 
-**The hot water set was first seen on firmware 18.0.20.** On a Calibra Eco 8 on
-30 November 2026 it read 1 kWh used, 3 kWh delivered, COP 2.6 and 2 kWh from the
-borehole, consistent with each other. An older firmware may not answer it.
+**The hot water set answers on firmware 17.3.145 and 18.0.20.** It was noticed
+after the update to 18.0.20, but a dump of the same pump taken on 17.3.145
+(4 November 2026) already has it, with the COP at 3.3 and the three energy
+figures at 0, most likely because no hot water run fell in the preceding 24
+hours. On a Calibra Eco 8 on 30 November 2026 it read 1 kWh used, 3 kWh
+delivered, COP 2.6 and 2 kWh from the borehole, consistent with each other.
+Firmware older than 17.3 is untested and may not answer it.
 
 ## No electric meter module needed
 

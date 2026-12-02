@@ -1917,8 +1917,8 @@ SENSOR_TYPES = {
         ATTR_DEFAULT_ENABLED: False,
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
     },
-    # Inputs 336-339: the same four figures for hot water, first seen on firmware
-    # 18.0.20. Rolling like 331-334, so measurements too.
+    # Inputs 336-339: the same four figures for hot water, seen on firmware
+    # 17.3.145 and 18.0.20. Rolling like 331-334, so measurements too.
     thermiaconst.ATTR_INPUT_HOT_WATER_CONSUMED_ELECTRICAL_ENERGY: {
         ATTR_ICON: ICON_INPUT,
         ATTR_LABEL: "Hot Water Consumed Electrical Energy",
