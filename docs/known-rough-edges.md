@@ -1,5 +1,18 @@
 # Known rough edges
 
+The three that surprise people most:
+
+- **The device is named _Diplomat Inverter Duo_ whatever your pump is.** The
+  name is also the device identifier, so changing it would orphan every entity.
+  Set the **Model** field instead (details below).
+- **`inverter` / `mega` selects a register map, not your hardware.** A Calibra
+  is neither; `mega` is the closer fit.
+- **A register that answers is not proof the feature exists.** The controller
+  answers its whole address map whether or not the optional hardware is fitted
+  (see [reference](reference.md)).
+
+## In detail
+
 - The device is still _named_ `Diplomat Inverter Duo` by the integration, and on
   many installs the entity IDs carry that name
   (`sensor.diplomat_inverter_duo_…`) whatever your pump actually is — so entity

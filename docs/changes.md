@@ -1,9 +1,8 @@
 # What this version fixes, in detail
 
 The reasoning behind each change relative to the original integration and
-library. The short list is in the
-[README](https://github.com/JanJoh/thermiagenesis#what-it-does-differently); the
-power, energy and smart grid sensors have
+library. The short list is in [What it does differently](whats-different.md);
+the power, energy and smart grid sensors have
 [their own page](power-and-energy.md).
 
 ## History
