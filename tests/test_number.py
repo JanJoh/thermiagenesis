@@ -46,3 +46,15 @@ async def test_gear_shift_delays_are_in_seconds_not_percent():
     ):
         n = number(kind, {})
         assert (n.native_min_value, n.native_max_value) == (0, 1800)
+
+
+async def test_comfort_wheel_steps_in_half_degrees():
+    """Same register as the Heat climate target, so the same step (#38)."""
+    kind = thermiaconst.ATTR_HOLDING_COMFORT_WHEEL_SETTING
+    assert number(kind, {}).native_step == 0.5
+
+
+async def test_other_numbers_step_by_one():
+    assert number(MAX_HEAT, {}).native_step == 1
+    n = number(thermiaconst.ATTR_HOLDING_HEATING_SEASON_STOP_TEMPERATURE, {})
+    assert n.native_step == 1

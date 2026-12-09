@@ -14,6 +14,7 @@ from .const import ATTR_MIN_VALUE
 from .const import ATTR_UNIT
 from .const import DOMAIN
 from .const import GEAR_LIMITS
+from .const import NUMBER_STEPS
 from .const import NUMBER_TYPES
 from .entity import build_device_info
 
@@ -96,8 +97,8 @@ class ThermiaGenericNumber(NumberEntity):
 
     @property
     def native_step(self):
-        """Return the state of the sensor."""
-        return 1
+        """Return the step between allowed values: 1, or the register's own."""
+        return NUMBER_STEPS.get(self.kind, 1)
 
     async def async_set_native_value(self, value: float) -> None:
         """Change the selected option."""

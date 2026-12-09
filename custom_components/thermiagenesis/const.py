@@ -4,6 +4,7 @@ from homeassistant.components.climate.const import ATTR_MAX_TEMP
 from homeassistant.components.climate.const import ATTR_MIN_TEMP
 from homeassistant.components.climate.const import ATTR_TARGET_TEMP_HIGH
 from homeassistant.components.climate.const import ATTR_TARGET_TEMP_LOW
+from homeassistant.components.climate.const import ATTR_TARGET_TEMP_STEP
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import ATTR_TEMPERATURE
@@ -94,6 +95,13 @@ HEATPUMP_ALARMS = [
     thermiaconst.ATTR_DINPUT_ALARM_ACTIVE_CLASS_C,
 ]
 
+# Numbers that step by something other than a whole unit. The comfort wheel
+# is the same register as the Heat climate entity's target, so the two
+# controls move in the same half-degree steps (issue #38).
+NUMBER_STEPS = {
+    thermiaconst.ATTR_HOLDING_COMFORT_WHEEL_SETTING: 0.5,
+}
+
 CLIMATE_TYPES = {
     "tap_water": {
         ATTR_LABEL: "Tap water",
@@ -127,6 +135,10 @@ CLIMATE_TYPES = {
         # can't write a value the pump rejects. See issue #7.
         ATTR_MIN_TEMP: 11,
         ATTR_MAX_TEMP: 29,
+        # The pump's own panel sets the comfort wheel in half degrees, and the
+        # register (holding 5, scale 100) keeps them: 21.5 written over Modbus
+        # reads back as 21.5 on a Calibra. See issue #38.
+        ATTR_TARGET_TEMP_STEP: 0.5,
         ATTR_ENABLED: thermiaconst.ATTR_COIL_ENABLE_HEAT,
         ATTR_DEFAULT_ENABLED: True,
         KEY_STATUS_VALUE: ("Heat",),
