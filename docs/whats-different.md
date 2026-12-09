@@ -43,6 +43,9 @@ reasoning behind each item is in [changes.md](changes.md).
 - Gear shift delays take seconds, 0–1800
   ([#14](https://github.com/JanJoh/thermiagenesis/issues/14),
   [detail](changes.md#gear-shift-delays)).
+- The Heat target and the comfort wheel move in half degrees, like the pump's
+  own panel ([#38](https://github.com/JanJoh/thermiagenesis/issues/38),
+  [detail](changes.md#half-degree-heat-target)).
 
 ## New
 

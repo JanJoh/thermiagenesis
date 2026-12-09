@@ -122,6 +122,17 @@ below the pump's own 300 s default, so the control could not even hold the
 current value. They now accept 0–1800 s
 ([#14](https://github.com/JanJoh/thermiagenesis/issues/14)).
 
+## Half-degree heat target
+
+**The Heat target moves in half degrees.** The pump's own panel sets the
+comfort wheel in 0.5 °C steps, but the _Heat_ climate entity and the _Comfort
+Wheel Setting_ number both stepped in whole degrees, so 21.5 could be set at
+the pump and not from Home Assistant. The register (holding 5) has a scale of
+100, and a half degree written over Modbus is kept: 21.5 set on a Calibra read
+back as 21.5 on every later poll. Both controls now step by 0.5; the 11–29 °C
+range is unchanged
+([#38](https://github.com/JanJoh/thermiagenesis/issues/38)).
+
 ## Model field
 
 **The pump's model is yours to set.** Every device used to report the model

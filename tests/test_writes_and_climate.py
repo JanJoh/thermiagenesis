@@ -100,3 +100,12 @@ def legionella(first, second):
 )
 def test_anti_legionella_running_reads_both_demands(first, second, on):
     assert legionella(first, second).is_on is on
+
+
+@pytest.mark.parametrize(
+    "kind, step",
+    [("heat", 0.5), ("tap_water", 1), ("pool", 1)],
+)
+def test_target_temperature_step(kind, step):
+    """Heat follows the pump's own half-degree comfort wheel (issue #38)."""
+    assert climate(kind, "Heat").target_temperature_step == step
