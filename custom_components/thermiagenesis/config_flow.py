@@ -33,7 +33,6 @@ class ThermiaGenesisConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Porsche Connect."""
 
     VERSION = 1
-    CONNECTION_CLASS = config_entries.CONN_CLASS_LOCAL_POLL
 
     def __init__(self):
         """Initialize."""
@@ -145,7 +144,6 @@ class ThermiaGenesisOptionsFlow(config_entries.OptionsFlow):
 #     """Handle a config flow for ThermiaGenesis heat pump."""
 #
 #     VERSION = 1
-#     CONNECTION_CLASS = config_entries.CONN_CLASS_LOCAL_POLL
 #
 #     def __init__(self):
 #         """Initialize."""
